@@ -1,0 +1,29 @@
+<!-- 1. Skip link -->
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-black focus:px-4 focus:py-2 focus:text-white focus:outline-black"
+>
+  Skip to main content
+</a>
+<!-- Header -->
+<header
+  class="sticky top-0 z-40 p-6 flex justify-between items-center border-b border-grey-150 transition-colors duration-300 motion-reduce:transition-none bg-white md:px-10 md:pt-7.5 md:pb-6 xl:py-10 2xl:w-340 2xl:mx-auto"
+>
+  <!-- logo -->
+  <a href="./index.html">
+    <img
+      src="./assets/shared/logo.svg"
+      alt="Galleria Slideshow Homepage"
+      width="170"
+      height="48"
+      class="h-8 w-auto xl:h-12"
+    />
+  </a>
+  <!-- Start slideshow "button" -->
+  <a
+    href="{{ href }}"
+    class="uppercase text-preset-5-mobile text-grey-400 transition-colors duration-300 motion-reduce:transition-none hocus:text-black md:text-preset-6"
+  >
+    {{ label }}
+  </a>
+</header>

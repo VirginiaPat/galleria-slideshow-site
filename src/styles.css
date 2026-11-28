@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@custom-variant hocus {
+  &:focus-visible {
+    @slot;
+  }
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  /* Custom colors */
+  --color-grey-400: #767676; /* former #7d7d7d */
+  --color-grey-200: #d8d8d8;
+  --color-grey-150: #e5e5e5;
+  --color-grey-100: #f3f3f3;
+
+  --font-libre-baskerville: "Libre Baskerville", Georgia, serif;
+
+  /* custom font sizes */
+  --text-9px: 0.5625rem;
+  --text-10px: 0.625rem;
+  --text-13px: 0.8125rem;
+  --text-15px: 0.9375rem;
+  --text-56px: 3.5rem;
+  --text-100px: 6.25rem;
+  --text-200px: 12.5rem;
+
+  /* Masonry grid metrics — single source of truth.
+     styles.css consumes them via var(); gallery.js reads them via getComputedStyle. */
+  --row-unit: 5px; /* height of one implicit grid row (was auto-rows-1.25) */
+  --item-gap: 40px; /* vertical gap between items (was pb-10), included in the row-span calc */
+
+  /* breakpoints */
+  --breakpoint-2xl: 90rem; /* 1440px */
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    @apply scroll-pt-20.25 md:scroll-pt-21.75 xl:scroll-pt-32.25;
+
+    &:has(dialog[open]) {
+      overflow: hidden;
+    }
+  }
+
+  body {
+    @apply font-libre-baskerville;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    @apply outline-4 outline-offset-4 outline-current;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+}
+
+@utility text-preset-1 {
+  @apply font-bold text-200px leading-[115%] tracking-[-0.2px];
+}
+
+@utility text-preset-1-mobile {
+  @apply font-bold text-100px leading-[100%] tracking-normal;
+}
+
+@utility text-preset-2 {
+  @apply font-bold text-56px leading-[115%] tracking-normal;
+}
+
+@utility text-preset-2-mobile {
+  @apply font-bold text-2xl leading-[125%] tracking-normal;
+}
+
+@utility text-preset-3 {
+  @apply font-bold text-lg leading-[125%] tracking-normal;
+}
+
+@utility text-preset-3-mobile {
+  @apply font-bold text-sm leading-[200%] tracking-[-0.25px];
+}
+
+@utility text-preset-4 {
+  @apply font-normal text-15px leading-[135%] tracking-normal;
+}
+
+@utility text-preset-4-mobile {
+  @apply font-normal text-10px leading-[120%] tracking-normal;
+}
+
+@utility text-preset-5 {
+  @apply font-normal text-13px leading-[125%] tracking-normal;
+}
+
+@utility text-preset-5-mobile {
+  @apply font-bold text-9px leading-[125%] tracking-[2px];
+}
+
+@utility text-preset-6 {
+  @apply font-bold text-xs leading-[125%] tracking-[2.5px];
+}
+
+@utility text-preset-7 {
+  @apply font-normal text-10px leading-[120%] tracking-[2px];
+}
+
+@layer components {
+  .gallery {
+    @apply grid grid-cols-1 gap-x-10 auto-rows-(--row-unit) grid-flow-row-dense md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+  }
+
+  .gallery__item {
+    @apply row-span-(--row-span) lg:max-xl:row-span-(--row-span-lg) pb-(--item-gap) 2xl:w-77.5;
+  }
+
+  .painting-card {
+    @apply relative block overflow-hidden bg-grey-150;
+  }
+
+  .painting-card__image {
+    @apply h-(--image-height) lg:max-xl:h-(--image-height-lg) w-full object-cover opacity-0 motion-safe:transition-[opacity,transform] motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hocus:scale-105;
+  }
+
+  .painting-card__image--loaded {
+    @apply opacity-100;
+  }
+
+  /* Broken image: keep the box (so the masonry layout and caption stay intact), hide the broken-image icon. */
+  .painting-card__image--error {
+    visibility: hidden;
+  }
+
+  .painting-card__veil {
+    @apply absolute inset-0 bg-white/0 transition-colors duration-300 motion-reduce:transition-none group-hocus:bg-white/50;
+  }
+
+  .painting-card__caption {
+    @apply absolute inset-x-0 bottom-0 h-42.5 p-8 flex flex-col gap-2 justify-end bg-linear-to-t from-black/84;
+  }
+
+  .painting-card__title {
+    @apply text-preset-2-mobile text-white;
+  }
+
+  .painting-card__artist {
+    @apply text-preset-5 text-white/75;
+  }
+}

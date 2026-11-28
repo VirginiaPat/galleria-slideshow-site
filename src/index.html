@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <include src="partials/head.html"></include>
+    <meta
+      name="description"
+      content="Galleria — a fictional art gallery slideshow. Browse 15 iconic paintings, view each one in a lightbox, and read the story behind the artist and the work."
+    />
+    <meta property="og:title" content="Galleria | Art gallery slideshow" />
+    <meta
+      property="og:description"
+      content="Galleria — a fictional art gallery slideshow. Browse 15 iconic paintings, view each one in a lightbox, and read the story behind the artist and the work."
+    />
+    <title>Galleria | Art gallery slideshow</title>
+  </head>
+  <body>
+    <include
+      src="partials/header.html"
+      locals='{ "href": "slideshow.html", "label": "Start slideshow" }'
+    ></include>
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="focus:outline-none mx-8 mt-6 mb-13.75 md:mx-13.5 md:mt-10.5 md:mb-10 2xl:mx-auto 2xl:mt-10 2xl:mb-21.75 2xl:w-340"
+    >
+      <h1 class="sr-only">Galleria, art gallery slideshow</h1>
+      <ul id="gallery-grid" role="list" class="gallery"></ul>
+    </main>
+    <include src="partials/footer.html"></include>
+  </body>
+</html>
