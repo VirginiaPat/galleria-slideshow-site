@@ -1,5 +1,13 @@
-import paintings from "../data.json";
+/**
+ * Gallery grid rendering: builds one card per painting and mounts them into
+ * the masonry grid. DOM helpers live in dom.js, data access in data.js,
+ * logging in logger.js.
+ * @module gallery
+ */
+import { createElement, readCssPxVar } from "./dom.js";
+import { paintings as defaultPaintings } from "./data.js";
 import { layout } from "./gallery-layout.js";
+import { warn, error } from "./logger.js";
 
 /** @typedef {import("./types.js").Painting} Painting */
 
@@ -22,20 +30,6 @@ const THUMBNAIL_SIZES = [
 
 /** Number of leading gallery cards whose images load eagerly with high priority. */
 const EAGER_IMAGES = 4;
-
-/**
- * Reads a numeric CSS custom property from `:root`. The values are defined once
- * in the `@theme` block of styles.css, so CSS and JS share a single source of truth.
- * @param {string} name - Custom property name, e.g. `"--row-unit"`.
- * @param {number} fallback - px value to use if the property is missing or unparseable.
- * @returns {number} The parsed value in px.
- */
-const readCssPxVar = (name, fallback) => {
-  const parsed = parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue(name),
-  );
-  return Number.isNaN(parsed) ? fallback : parsed;
-};
 
 /** Height (px) of one implicit grid row; cards span multiple rows for the masonry effect. Read from `--row-unit` in styles.css. */
 const ROW_UNIT = readCssPxVar("--row-unit", 5);
@@ -60,21 +54,6 @@ const toRowSpan = (imageHeight) =>
   Math.ceil((imageHeight + ITEM_GAP) / ROW_UNIT);
 
 /**
- * Creates a DOM element with an optional class name and text content.
- * @template {keyof HTMLElementTagNameMap} T
- * @param {T} tag - Tag name of the element to create.
- * @param {string} [className] - Class name(s) to assign.
- * @param {string} [text] - Text content to assign.
- * @returns {HTMLElementTagNameMap[T]} The created element.
- */
-const createElement = (tag, className, text) => {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text) element.textContent = text;
-  return element;
-};
-
-/**
  * Builds one gallery card (`<li>`) for a painting: thumbnail image, hover veil
  * and a caption with title/artist, wrapped in a link to the slideshow page.
  *
@@ -82,13 +61,13 @@ const createElement = (tag, className, text) => {
  * instead of crashing, a missing `layout` entry falls back to defaults, and a
  * broken image keeps its box (grey placeholder + caption) instead of showing
  * the browser's broken-image icon.
- * @param {Painting} painting - Painting data from `data.json`.
+ * @param {Painting} painting - Painting data.
  * @param {number} index - Zero-based position in the grid; decides eager vs lazy loading.
  * @returns {HTMLLIElement | null} The card list item, or `null` if the painting data is unusable.
  */
 const createCard = (painting, index) => {
   if (!painting?.images?.thumbnail) {
-    console.warn(
+    warn(
       `[gallery] skipping card #${index}: missing painting data or thumbnail`,
       painting,
     );
@@ -125,7 +104,7 @@ const createCard = (painting, index) => {
   // synchronously from cache before a later listener would be registered.
   img.addEventListener("error", () => {
     img.classList.add("painting-card__image--error");
-    console.error(
+    error(
       `[gallery] failed to load thumbnail for "${slug}": ${images.thumbnail}`,
     );
   });
@@ -157,27 +136,29 @@ const createCard = (painting, index) => {
 };
 
 /**
- * Replaces the content of the gallery grid with one card per painting from `data.json`.
+ * Replaces the content of the gallery grid with one card per painting.
  * Cards with unusable data are skipped; if nothing renders, an empty-state
  * message is shown instead of a blank grid.
  * @param {HTMLElement} container - The `#gallery-grid` element.
+ * @param {Painting[]} [data] - Paintings to render; defaults to the validated
+ *   `data.json` list. Injectable so tests can pass mock data.
  * @returns {void}
  */
-export const renderGallery = (container) => {
+export const renderGallery = (container, data = defaultPaintings) => {
   try {
-    const cards = paintings
+    const cards = data
       .map((painting, index) => createCard(painting, index))
       .filter((card) => card !== null);
 
     if (cards.length === 0) {
-      console.error("[gallery] no renderable paintings in data.json");
+      error("[gallery] no renderable paintings in data.json");
       container.textContent = EMPTY_STATE_MESSAGE;
       return;
     }
 
     container.replaceChildren(...cards);
-  } catch (error) {
-    console.error("[gallery] failed to render the gallery:", error);
+  } catch (err) {
+    error("[gallery] failed to render the gallery:", err);
     container.textContent = EMPTY_STATE_MESSAGE;
   }
 };

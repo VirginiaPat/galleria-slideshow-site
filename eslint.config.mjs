@@ -16,6 +16,7 @@ export default [
         window: "readonly",
         console: "readonly",
         getComputedStyle: "readonly",
+        process: "readonly",
       },
     },
     settings: {
