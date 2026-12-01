@@ -36,6 +36,12 @@
 
   /* breakpoints */
   --breakpoint-2xl: 90rem; /* 1440px */
+
+  /* custom filters */
+  --filter-button-disabled: brightness(0) saturate(100%) invert(87%) sepia(0%)
+    saturate(0%) hue-rotate(209deg) brightness(101%) contrast(98%);
+  --filter-button-hover: brightness(0) saturate(100%) invert(56%) sepia(11%)
+    saturate(8%) hue-rotate(43deg) brightness(86%) contrast(92%);
 }
 
 @layer base {
@@ -151,5 +157,19 @@
 
   .painting-card__artist {
     @apply text-preset-5 text-white/75;
+  }
+
+  .progress-bar {
+    @apply block h-px w-full appearance-none bg-grey-150;
+
+    &::-webkit-progress-bar {
+      background-color: var(--color-grey-150);
+    }
+    &::-webkit-progress-value {
+      background-color: black;
+    }
+    &::-moz-progress-bar {
+      background-color: black;
+    }
   }
 }
