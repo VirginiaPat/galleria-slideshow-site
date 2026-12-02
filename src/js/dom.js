@@ -2,6 +2,7 @@
  * Small DOM helpers shared across modules.
  * @module dom
  */
+import { error } from "./logger.js";
 
 /**
  * Creates a DOM element with an optional class name and text content.
@@ -31,3 +32,32 @@ export const readCssPxVar = (name, fallback) => {
   );
   return Number.isNaN(parsed) ? fallback : parsed;
 };
+
+/**
+ * Looks up an element by id and verifies its tag; logs and returns null when missing.
+ * @template {keyof HTMLElementTagNameMap} T
+ * @param {string} id - Element id.
+ * @param {T} tag - Expected tag name, e.g. `"img"`.
+ * @returns {HTMLElementTagNameMap[T] | null} The element, or null when missing/wrong tag.
+ */
+export const byId = (id, tag) => {
+  const el = document.getElementById(id);
+  if (!el) {
+    error(`[dom] missing required element #${id}`);
+    return null;
+  }
+  if (el.tagName.toLowerCase() !== tag) {
+    error(
+      `[dom] #${id} should be <${tag}>, found <${el.tagName.toLowerCase()}>`,
+    );
+    return null;
+  }
+  return /** @type {HTMLElementTagNameMap[T]} */ (el);
+};
+
+/**
+ * Whether the user prefers reduced motion.
+ * @returns {boolean} True when `prefers-reduced-motion: reduce` matches.
+ */
+export const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;

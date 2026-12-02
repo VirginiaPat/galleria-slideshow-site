@@ -6,9 +6,15 @@
  * `slideshow.html?painting=slug` opens that painting without autoplay. The header CTA
  * never navigates away — stopping the slideshow just pauses on the current painting
  * (the gallery is reachable only via the logo).
+ *
+ * Split of responsibilities: `autoplay.js` owns the timer, `lightbox.js` owns the
+ * dialog, `dom.js` owns element lookup — this module orchestrates and renders.
  * @module slideshow
  */
 import { getPaintingBySlug, paintings } from "./data.js";
+import { byId, prefersReducedMotion } from "./dom.js";
+import { createAutoplay } from "./autoplay.js";
+import { initLightbox } from "./lightbox.js";
 import { error, warn } from "./logger.js";
 
 /** @typedef {import("./types.js").Painting} Painting */
@@ -49,28 +55,6 @@ const SWITCHING_CLASS = "slide-content--switching";
  * @property {HTMLImageElement} lightboxImg - Full-size image inside the dialog.
  * @property {HTMLAnchorElement} headerCta - Header "start/stop slideshow" link.
  */
-
-/**
- * Looks up an element by id and verifies its tag; logs and returns null when missing.
- * @template {keyof HTMLElementTagNameMap} T
- * @param {string} id - Element id.
- * @param {T} tag - Expected tag name, e.g. `"img"`.
- * @returns {HTMLElementTagNameMap[T] | null} The element, or null when missing/wrong tag.
- */
-const byId = (id, tag) => {
-  const el = document.getElementById(id);
-  if (!el) {
-    error(`[slideshow] missing required element #${id}`);
-    return null;
-  }
-  if (el.tagName.toLowerCase() !== tag) {
-    error(
-      `[slideshow] #${id} should be <${tag}>, found <${el.tagName.toLowerCase()}>`,
-    );
-    return null;
-  }
-  return /** @type {HTMLElementTagNameMap[T]} */ (el);
-};
 
 /**
  * Collects every element the slideshow needs.
@@ -149,14 +133,24 @@ export const initSlideshow = () => {
   if (!collected) return;
   const els = collected;
 
-  /** @type {{ index: number, playing: boolean, timer: number | null }} */
-  const state = { index: 0, playing: false, timer: null };
+  /** @type {{ index: number, playing: boolean }} */
+  const state = { index: 0, playing: false };
 
   /**
    * Timer id of an in-flight slide transition, if any.
    * @type {number | null}
    */
   let switchTimer = null;
+
+  const autoplay = createAutoplay(
+    () => goTo((state.index + 1) % paintings.length),
+    AUTOPLAY_INTERVAL_MS,
+  );
+
+  /** Enables autoplay only while playing and the lightbox is closed (visibility is handled inside the controller). */
+  const syncAutoplay = () => {
+    autoplay.setEnabled(state.playing && !els.lightbox.open);
+  };
 
   /**
    * Updates document.title and the description/OG meta tags for a painting,
@@ -226,39 +220,6 @@ export const initSlideshow = () => {
   };
 
   /**
-   * Stops the autoplay timer if it is running.
-   * @returns {void}
-   */
-  const stopAutoplay = () => {
-    if (state.timer !== null) {
-      window.clearInterval(state.timer);
-      state.timer = null;
-    }
-  };
-
-  /**
-   * (Re)starts the autoplay timer, wrapping around at the last painting.
-   * Skipped when the user prefers reduced motion. Calling it again resets the
-   * interval, so a manually shown slide still gets a full interval.
-   * @returns {void}
-   */
-  const startAutoplay = () => {
-    if (prefersReducedMotion()) return;
-    stopAutoplay();
-    state.timer = window.setInterval(() => {
-      goTo((state.index + 1) % paintings.length);
-    }, AUTOPLAY_INTERVAL_MS);
-  };
-
-  /**
-   * Whether the user prefers reduced motion (gates autoplay and the slide fade).
-   * @returns {boolean} True when `prefers-reduced-motion: reduce` matches.
-   */
-  const prefersReducedMotion = () => {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  };
-
-  /**
    * Adds/removes the fade-out modifier on the slide content and bottom bar.
    * @param {boolean} switching - True to fade the content out, false to fade back in.
    * @returns {void}
@@ -266,6 +227,18 @@ export const initSlideshow = () => {
   const setSwitching = (switching) => {
     els.root.classList.toggle(SWITCHING_CLASS, switching);
     els.bar.classList.toggle(SWITCHING_CLASS, switching);
+  };
+
+  /**
+   * Cancels an in-flight fade transition, if any.
+   * @returns {void}
+   */
+  const cancelSwitch = () => {
+    if (switchTimer !== null) {
+      window.clearTimeout(switchTimer);
+      switchTimer = null;
+      setSwitching(false);
+    }
   };
 
   /**
@@ -278,7 +251,7 @@ export const initSlideshow = () => {
   const goTo = (index) => {
     const next = Math.min(Math.max(index, 0), paintings.length - 1);
     state.index = next;
-    if (state.playing) startAutoplay();
+    autoplay.reset();
 
     const painting = paintings[next];
     // Preload the next hero images so the swap doesn't flash an unloaded image.
@@ -289,11 +262,7 @@ export const initSlideshow = () => {
 
     // Reduced motion, or a transition already mid-flight: swap instantly.
     if (prefersReducedMotion() || switchTimer !== null) {
-      if (switchTimer !== null) {
-        window.clearTimeout(switchTimer);
-        switchTimer = null;
-        setSwitching(false);
-      }
+      cancelSwitch();
       renderSlide(painting, true);
       return;
     }
@@ -307,15 +276,21 @@ export const initSlideshow = () => {
     }, SWITCH_FADE_MS);
   };
 
-  // Entry mode comes from the URL: no ?painting= param means "Start slideshow" was clicked.
-  const requestedSlug = new URLSearchParams(window.location.search).get(
-    "painting",
-  );
-  state.playing = requestedSlug === null;
-  state.index = resolveInitialIndex(requestedSlug);
-
-  updateHeaderCta(state.playing);
-  renderSlide(paintings[state.index], false);
+  /**
+   * Re-reads the entry mode and painting from the URL and re-renders.
+   * Used at init and on popstate (back/forward), without writing the URL again.
+   * @returns {void}
+   */
+  const syncFromUrl = () => {
+    cancelSwitch();
+    // No ?painting= param means "Start slideshow" was clicked.
+    const slug = new URLSearchParams(window.location.search).get("painting");
+    state.playing = slug === null;
+    state.index = resolveInitialIndex(slug);
+    updateHeaderCta(state.playing);
+    renderSlide(paintings[state.index], false);
+    syncAutoplay();
+  };
 
   els.prevButton.addEventListener("click", () => goTo(state.index - 1));
   els.nextButton.addEventListener("click", () => goTo(state.index + 1));
@@ -325,28 +300,19 @@ export const initSlideshow = () => {
     event.preventDefault();
     state.playing = !state.playing;
     updateHeaderCta(state.playing);
-    if (state.playing) startAutoplay();
-    else stopAutoplay();
+    syncAutoplay();
   });
 
-  els.viewImgButton.addEventListener("click", () => {
-    stopAutoplay();
-    if (!els.lightbox.open) els.lightbox.showModal();
-  });
-  els.closeLightboxButton.addEventListener("click", () => els.lightbox.close());
-  // Click on the backdrop (the dialog element itself, not its content) closes the lightbox.
-  els.lightbox.addEventListener("click", (event) => {
-    if (event.target === els.lightbox) els.lightbox.close();
-  });
-  els.lightbox.addEventListener("close", () => {
-    if (state.playing) startAutoplay();
+  initLightbox({
+    dialog: els.lightbox,
+    openButton: els.viewImgButton,
+    closeButton: els.closeLightboxButton,
+    onOpen: syncAutoplay,
+    onClose: syncAutoplay,
   });
 
-  // Pause autoplay while the tab is hidden.
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopAutoplay();
-    else if (state.playing) startAutoplay();
-  });
+  // Back/forward: re-sync the slide and mode from the URL.
+  window.addEventListener("popstate", syncFromUrl);
 
-  if (state.playing) startAutoplay();
+  syncFromUrl();
 };
