@@ -2,10 +2,8 @@ import js from "@eslint/js";
 import jsdoc from "eslint-plugin-jsdoc";
 
 export default [
-  // Βασικοί κανόνες ESLint (no-undef, no-unused-vars, eqeqeq, ...)
   js.configs.recommended,
 
-  // Κανόνες του jsdoc plugin
   jsdoc.configs["flat/recommended"],
 
   {
@@ -17,14 +15,14 @@ export default [
         console: "readonly",
         getComputedStyle: "readonly",
         process: "readonly",
+        URL: "readonly",
+        URLSearchParams: "readonly",
       },
     },
     settings: {
       jsdoc: { mode: "typescript" },
     },
     rules: {
-      // Τα DOM types (HTMLElement, ...) ορίζονται στο lib.dom του TypeScript
-      // και ελέγχονται από `tsc --checkJs` — εδώ απλώς τα επιτρέπουμε.
       "jsdoc/no-undefined-types": [
         "warn",
         {
@@ -33,6 +31,11 @@ export default [
             "HTMLElementTagNameMap",
             "HTMLLIElement",
             "HTMLImageElement",
+            "HTMLSourceElement",
+            "HTMLAnchorElement",
+            "HTMLProgressElement",
+            "HTMLButtonElement",
+            "HTMLDialogElement",
             "Painting",
             "LayoutEntry",
           ],

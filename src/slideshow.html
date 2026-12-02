@@ -24,21 +24,24 @@
     <main
       id="main-content"
       tabindex="-1"
-      class="mx-auto w-full pt-6 px-6 md:pt-10 md:px-10 md:pb-14 2xl:w-340 2xl:px-0 2xl:pt-24 2xl:pb-20"
+      class="focus:outline-none mx-auto w-full pt-6 px-6 md:pt-10 md:px-10 md:pb-14 2xl:w-340 2xl:px-0 2xl:pt-24 2xl:pb-20"
     >
       <article
-        class="flex flex-col gap-26.25 pb-30 md:pb-0 md:gap-16 2xl:gap-0 2xl:flex-row 2xl:justify-between"
+        id="slideshow"
+        class="slide-content flex flex-col gap-26.25 pb-30 md:pb-0 md:gap-16 2xl:gap-0 2xl:flex-row 2xl:justify-between"
       >
         <!-- Painting image and view img button / title and artist name - artist picture -->
         <div class="relative 2xl:w-212">
           <figure class="relative 2xl:pb-15.25">
             <picture
               ><source
+                id="hero-source"
                 media="(min-width:48rem)"
                 srcset="./assets/starry-night/hero-large.jpg"
                 width="950"
                 height="1120" />
               <img
+                id="hero-img"
                 src="./assets/starry-night/hero-small.jpg"
                 alt="Starry Night"
                 width="654"
@@ -48,14 +51,17 @@
                 class="w-full md:w-118.75 md:h-140"
             /></picture>
             <figcaption
-              class="absolute -bottom-14 w-70.5 h-26 p-6 bg-white md:top-0 md:left-60.75 md:w-111.25 md:h-59 md:pt-0 md:pl-16.25 md:pb-16 2xl:left-100.75"
+              class="absolute -bottom-14 w-70.5 h-26 p-6 bg-white md:top-0 md:left-60.75 md:w-111.25 md:h-59 md:pt-0 md:pl-16.25 md:pb-16 2xl:h-auto 2xl:self-start 2xl:left-100.75"
             >
               <h1
+                id="slide-title"
                 class="pb-2 text-preset-2-mobile text-black md:pb-6 md:text-preset-2"
               >
                 Starry Night
               </h1>
-              <p class="text-preset-4 text-grey-400">Vincent van Gogh</p>
+              <p id="slide-artist" class="text-preset-4 text-grey-400">
+                Vincent van Gogh
+              </p>
             </figcaption>
           </figure>
           <!-- View image Button -->
@@ -72,6 +78,7 @@
           </button>
           <!-- Artist portrait -->
           <img
+            id="artist-img"
             src="./assets/starry-night/artist.jpg"
             alt=""
             class="absolute -bottom-30 left-4 w-16 h-16 md:w-32 md:h-32 md:top-59 md:left-125.75 2xl:top-123 2xl:left-124.75"
@@ -83,12 +90,15 @@
             class="self-end text-preset-1-mobile text-grey-100 md:text-preset-1 md:self-start"
           >
             <span class="sr-only">Painted in</span>
-            1889
+            <span id="slide-year">1889</span>
           </p>
           <div
             class="-mt-9 flex flex-col gap-16 md:w-114.25 md:h-75.75 md:gap-0 md:justify-between md:-mt-39 2xl:w-87.5 2xl:h-113.75"
           >
-            <p class="text-preset-3-mobile text-grey-400">
+            <p
+              id="slide-description"
+              class="text-preset-3-mobile text-grey-400"
+            >
               Although The Starry Night was painted during the day in Van Gogh's
               ground-floor studio, it would be inaccurate to state that the
               picture was painted from memory. The view has been identified as
@@ -100,6 +110,7 @@
               the sun rise in all its glory."
             </p>
             <a
+              id="slide-source"
               href="https://en.wikipedia.org/wiki/The_Starry_Night"
               class="self-start uppercase text-preset-5-mobile text-grey-400 transition-colors duration-300 hover:text-black"
               >go to source</a
@@ -109,7 +120,7 @@
       </article>
     </main>
     <!-- Progress bar -->
-    <div class="sticky bottom-0 bg-white">
+    <div id="slideshow-bar" class="slide-content sticky bottom-0 bg-white">
       <progress
         id="progress"
         value="1"
@@ -123,10 +134,16 @@
       >
         <!-- Title - Artist  -->
         <div class="flex flex-col md:gap-2">
-          <p class="text-preset-3-mobile md:text-preset-3 text-black">
+          <p
+            id="bar-title"
+            class="text-preset-3-mobile md:text-preset-3 text-black"
+          >
             Starry Night
           </p>
-          <p class="text-preset-4-mobile text-black/75 md:text-preset-5">
+          <p
+            id="bar-artist"
+            class="text-preset-4-mobile text-black/75 md:text-preset-5"
+          >
             Vincent Van Gogh
           </p>
         </div>
@@ -165,24 +182,25 @@
     <dialog
       id="lightbox"
       aria-label="Starry Night — full image"
-      class="fixed inset-0 h-dvh w-full max-h-none max-w-none overflow-auto overscroll-contain overflow-x-clip focus-visible:outline-none open:flex open:justify-center open:items-center bg-black/85 mx-auto px-6 md:px-12.5 2xl:px-0"
+      class="fixed inset-0 h-dvh w-full max-h-none max-w-none overflow-auto overscroll-contain overflow-x-clip focus-visible:outline-none open:flex bg-black/85 mx-auto px-6 md:px-12.5 2xl:px-0"
     >
-      <!-- close button and image container -->
-      <div class="flex flex-col gap-6 mt-10 md:gap-8">
+      <!-- close button and image container; m-auto centers when small and keeps the top reachable when tall -->
+      <div class="m-auto flex flex-col gap-6 md:gap-8">
         <button
           id="close-lightbox-button"
           type="button"
-          class="self-end cursor-pointer uppercase text-preset-3-mobile text-white transition-colors duration-300 hover:text-grey-400"
+          class="sticky top-4 z-10 self-end cursor-pointer uppercase text-preset-3-mobile text-white transition-colors duration-300 hover:text-grey-400"
         >
           close</button
         ><img
+          id="lightbox-img"
           src="./assets/starry-night/gallery.jpg"
           width="917"
           height="712"
           alt="Starry Night by Vincent van Gogh"
           fetchpriority="lazy"
           decoding="async"
-          class="2xl:w-229.25 2xl:h-auto"
+          class="mx-auto max-h-[80dvh] w-auto max-w-full object-contain 2xl:w-229.25 2xl:max-h-[85dvh]"
         />
       </div>
     </dialog>

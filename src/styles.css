@@ -172,4 +172,14 @@
       background-color: black;
     }
   }
+
+  /* Slide-change transition: JS adds the modifier to fade the content out,
+     swaps the slide, then removes it so the content fades back in. */
+  .slide-content {
+    @apply transition-opacity duration-300 ease-out motion-reduce:transition-none;
+  }
+
+  .slide-content--switching {
+    @apply opacity-0;
+  }
 }
